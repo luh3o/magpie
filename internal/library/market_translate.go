@@ -45,6 +45,7 @@ var translateLangs = map[string]string{
 	"ja":    "Japanese",
 	"de":    "German",
 	"ko":    "Korean",
+	"vi":    "Vietnamese",
 }
 
 const (

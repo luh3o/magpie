@@ -17,6 +17,8 @@ func TestLangOfEachLanguage(t *testing.T) {
 		{"parse がパニックするのはなぜですか？見てください", langJA},
 		{"parse 解析器が落ちる原因を調べて", langJA}, // Han beside kana is Japanese
 		{"parse가 왜 패닉하나요? 확인해 주세요", langKO},
+		{"tại sao parse bị panic? giúp tôi kiểm tra nhé", langVI},
+		{"không đúng, thử lại giúp tôi", langVI},
 		{"Warum stürzt parse ab? Kannst du das bitte prüfen und es nicht löschen", langDE},
 		{"why does parse panic? please check it and fix the bug", langEN},
 		// mixed: a Chinese ask with English code and errors around it
@@ -81,6 +83,7 @@ func TestToolLoopNoticeInTheConversationsLanguage(t *testing.T) {
 		langJA:   {"parse がパニックするのはなぜ？", "このターンはモデルに送る前に止めました"},
 		langKO:   {"parse가 왜 패닉하나요?", "이 turn은 모델에 보내기 전에 중단했어요"},
 		langDE:   {"Warum stürzt parse ab? Kannst du das prüfen?", "Dieser Zug wurde angehalten"},
+		langVI:   {"tại sao parse bị panic? giúp tôi xem với", "Vòng này đã bị dừng trước khi đến model"},
 	}
 	for lang, a := range asks {
 		f := toolLoopNotices[lang]

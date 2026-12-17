@@ -76,6 +76,11 @@ func signInText(lang string, a provider.SignInAlert, now time.Time) (title, body
 			return title, fmt.Sprintf("로그인이 %d일 후 만료돼요. 클릭해서 다시 로그인하세요", n)
 		}
 		return title, "로그인이 만료됐어요. 클릭해서 다시 로그인하세요"
+	case "vi":
+		if n > 0 {
+			return title, fmt.Sprintf("Đăng nhập sẽ hết hạn sau %d ngày — nhấp để đăng nhập lại", n)
+		}
+		return title, "Đăng nhập đã hết hạn — nhấp để đăng nhập lại"
 	}
 	if n == 1 {
 		return title, "Sign-in ends in 1 day — click to sign in again"

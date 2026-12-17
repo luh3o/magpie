@@ -43,8 +43,8 @@ func TestBunSaidIsTranslated(t *testing.T) {
 	}
 	for why, said := range bunSaid {
 		key, _ := json.Marshal(said)
-		if n := strings.Count(string(words), string(key)+":"); n != 5 {
-			t.Errorf("%s: i18n.js has %q in %d languages, want zh, zh-TW, ja, de and ko", why, said, n)
+		if n := strings.Count(string(words), string(key)+":"); n != 6 {
+			t.Errorf("%s: i18n.js has %q in %d languages, want zh, zh-TW, ja, de, ko and vi", why, said, n)
 		}
 	}
 }

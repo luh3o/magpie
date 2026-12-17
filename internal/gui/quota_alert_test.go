@@ -70,7 +70,7 @@ func TestAlertText(t *testing.T) {
 	// a quota group the user named "Monthly" is said as named, in every
 	// language, while a vendor's Monthly window is translated
 	group := provider.QuotaAlert{Name: "Relay", Window: "Monthly", Group: true, Used: 80}
-	for lang, want := range map[string]string{"zh": "Monthly窗口已用 80%", "zh-TW": "Monthly時段已用 80%", "ja": "Monthly枠を 80% 使用", "de": "Monthly: 80% verbraucht", "ko": "Monthly 사용량 80% 사용됨", "en": "Monthly: 80% used"} {
+	for lang, want := range map[string]string{"zh": "Monthly窗口已用 80%", "zh-TW": "Monthly時段已用 80%", "ja": "Monthly枠を 80% 使用", "de": "Monthly: 80% verbraucht", "ko": "Monthly 사용량 80% 사용됨", "vi": "Monthly đã dùng 80%", "en": "Monthly: 80% used"} {
 		if _, body := alertText(lang, group, 0, false, now); body != want {
 			t.Errorf("%s group: %q, want %q", lang, body, want)
 		}

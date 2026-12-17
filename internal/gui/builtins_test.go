@@ -300,7 +300,7 @@ func TestBuiltinsTranslated(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, lang := range []string{"zh: {", `"zh-TW": {`, "ja: {", "de: {", "ko: {"} {
+	for _, lang := range []string{"zh: {", `"zh-TW": {`, "ja: {", "de: {", "ko: {", "vi: {"} {
 		_, block, ok := strings.Cut(string(src), "\n  "+lang+"\n")
 		if !ok {
 			t.Fatalf("no %s block", lang)

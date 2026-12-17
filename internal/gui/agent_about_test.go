@@ -123,8 +123,8 @@ func TestEveryBuiltinAgentDescriptionTranslatedInAllLanguages(t *testing.T) {
 		seen[desc] = true
 		raw, _ := json.Marshal(desc)
 		needle := string(raw) + ":"
-		if n := strings.Count(text, needle); n != 5 {
-			t.Errorf("agent %s description %q appears %d times in i18n.js, want 5 (zh, zh-TW, ja, de, ko)", a.ID, desc, n)
+		if n := strings.Count(text, needle); n != 6 {
+			t.Errorf("agent %s description %q appears %d times in i18n.js, want 6 (zh, zh-TW, ja, de, ko, vi)", a.ID, desc, n)
 		}
 	}
 	if len(seen) < 90 {

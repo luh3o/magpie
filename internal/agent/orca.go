@@ -315,6 +315,7 @@ var orcaCodexAsTUIField = Field{
 			"ja":    "Codex のリクエストを Codex TUI として送信",
 			"de":    "Codex-Anfragen als Codex TUI senden",
 			"ko":    "Codex request를 Codex TUI로 보내기",
+			"vi":    "Gửi yêu cầu Codex dưới dạng Codex TUI",
 		},
 	},
 	Get: func() string {

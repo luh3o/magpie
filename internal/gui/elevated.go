@@ -41,4 +41,8 @@ var elevatedWords = map[string][2]string{
 		"magpie가 이미 관리자 권한으로 실행 중이어서 Windows가 여기서 열 수 없게 막아요.\r\n\r\n" +
 			"작업 표시줄 알림 영역에 있는 magpie 아이콘을 마우스 오른쪽 버튼으로 클릭하고 \"%s\" 항목을 선택한 다음 magpie를 다시 열어 주세요. " +
 			"magpie는 관리자 권한으로 실행할 필요가 없어요."},
+	"vi": {"magpie đang chạy với quyền quản trị",
+		"magpie đã chạy với quyền quản trị, nên Windows không cho mở nó từ đây.\r\n\r\n" +
+			"Nhấp chuột phải vào biểu tượng magpie trong vùng thông báo của thanh tác vụ, chọn \"%s\", rồi mở lại magpie. " +
+			"magpie không cần chạy với quyền quản trị."},
 }

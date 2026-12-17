@@ -14,7 +14,7 @@ the Korean glossary.
 - SRC_FILE: the English keys of `internal/gui/assets/i18n.js` and of
   each `internal/gui/assets/plugins/<id>/i18n.js` (library, routing,
   usage, redact, sessions, otel).
-- TGT_FILES: the `zh`, `zh-TW`, `ja`, `de` and `ko` objects in those
+- TGT_FILES: the `zh`, `zh-TW`, `ja`, `de`, `ko` and `vi` objects in those
   files, and the per-language words outside them: the tray menu and
   tips (`internal/gui/traymenu.go`, `traywords.go`), the alerts
   (`quota_alert.go`, `signin_alert.go`, `mask_alert.go`,

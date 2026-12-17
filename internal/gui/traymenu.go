@@ -229,9 +229,53 @@ var trayKo = map[string]string{
 	"magpie reads its usage only when you refresh it":                         "magpie는 새로 고침할 때만 이 사용량을 읽어요",
 }
 
+// trayVi is the tray menu in Vietnamese.
+var trayVi = map[string]string{
+	"Restart magpie":                       "Khởi động lại magpie",
+	"Open magpie":                          "Mở magpie",
+	"Version %s":                           "Phiên bản %s",
+	"Restart to Update":                    "Khởi động lại để cập nhật",
+	"Restart to Update to %s":              "Khởi động lại để cập nhật lên %s",
+	"Quit magpie":                          "Thoát magpie",
+	"Restart Now to Update":                "Khởi động lại ngay để cập nhật",
+	"Restart Now to Update (%d in flight)": "Khởi động lại ngay để cập nhật (%d đang xử lý)",
+	// the gateway paused from the menu (gatewaypause.go)
+	"Pause Gateway":  "Tạm dừng Gateway",
+	"Resume Gateway": "Tiếp tục Gateway",
+	// the tray icon's tooltip (trayusage.go; yi_time on Discord)
+	"%s used":                             "%s đã dùng",
+	"%s left":                             "%s còn lại",
+	"pace %s":                             "tốc độ %s",
+	"resets in %s":                        "đặt lại sau %s",
+	"reset at %s, not read since":         "đặt lại lúc %s, chưa đọc lại từ đó",
+	"%dd %dh":                             "%d ngày %d giờ",
+	"%dh %dm":                             "%d giờ %d phút",
+	"%dm":                                 "%d phút",
+	"as of %s, couldn't be read just now": "tính đến %s, vừa rồi không đọc được",
+	"Jan 2 15:04":                         "2 thg 1 15:04",
+	"Today in magpie":                     "Hôm nay trong magpie",
+	"Last 7 days in magpie":               "7 ngày qua trong magpie",
+	"%d requests":                         "%d yêu cầu",
+	"%d request":                          "%d yêu cầu",
+	", %d with no known price":            ", %d không rõ đơn giá",
+	"%s in":                               "%s vào",
+	"%s out":                              "%s ra",
+	"%s cached":                           "%s cache",
+	"%s tokens (%s)":                      "%s token (%s)",
+	"Today: no requests yet":              "Hôm nay: chưa có yêu cầu nào",
+	"Today: %s":                           "Hôm nay: %s",
+	// the tooltip's warning (trayEgressTip)
+	"Claude's way out to the internet is in %s, outside Anthropic's supported regions": "Đường ra internet của Claude nằm ở %s, ngoài khu vực Anthropic hỗ trợ",
+	"Claude's way out to the internet is %s, outside the ways out you allowed":         "Đường ra internet của Claude là %s, ngoài các đường ra bạn đã cho phép",
+
+	// a ticked card magpie reads no usage of (trayWithheld, plugins#1761)
+	"magpie doesn't read its usage: reading it can get the account suspended": "magpie không đọc mức sử dụng này: đọc có thể khiến tài khoản bị đình chỉ",
+	"magpie reads its usage only when you refresh it":                         "magpie chỉ đọc mức sử dụng này khi bạn làm mới",
+}
+
 // trayWords are the tray menu's and the tray icon's tooltip's
 // translations by language.
-var trayWords = map[string]map[string]string{"zh": trayZh, "zh-TW": trayZhTW, "ja": trayJa, "de": trayDe, "ko": trayKo}
+var trayWords = map[string]map[string]string{"zh": trayZh, "zh-TW": trayZhTW, "ja": trayJa, "de": trayDe, "ko": trayKo, "vi": trayVi}
 
 // onLang relabels the tray menu when the Settings page changes the
 // language; set by the process that has the tray.
@@ -249,7 +293,7 @@ func systemLang() string { return uilang.System() }
 // Chinese asks for the Chinese ones.
 func notesLang(lang string) string {
 	switch lang {
-	case "de", "ko":
+	case "de", "ko", "vi":
 		return "en"
 	case "zh-TW":
 		return "zh"

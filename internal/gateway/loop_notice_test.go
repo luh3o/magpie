@@ -175,7 +175,7 @@ func TestReplyLoopReaskKeepsTheConversationsLanguage(t *testing.T) {
 func TestReplyLoopCycleNoticeInEachLanguage(t *testing.T) {
 	for lang, says := range map[string]string{
 		langEN: "block of 9", langZH: "9 行的内容", langZHTW: "9 行的內容",
-		langJA: "9 行のまとまり", langKO: "9줄 묶음", langDE: "Block aus 9",
+		langJA: "9 行のまとまり", langKO: "9줄 묶음", langDE: "Block aus 9", langVI: "khối 9",
 	} {
 		for _, reasoning := range []bool{false, true} {
 			got := loopTrip{reasoning: reasoning, window: 128, cycle: 9}.message(lang)

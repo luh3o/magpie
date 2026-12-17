@@ -71,6 +71,11 @@ var webView2Words = map[string][2]string{
 			"아래에서 설치해 주세요:\r\n%s\r\n\r\n또는 터미널에서:\r\nwinget install Microsoft.EdgeWebView2Runtime\r\n\r\n" +
 			"설치하기 전까지는 \"magpie web\" 명령으로 브라우저에서, \"magpie tui\" 명령으로 터미널에서 magpie를 쓸 수 있어요.\r\n\r\n" +
 			"지금 다운로드 페이지를 열까요?"},
+	"vi": {"magpie cần WebView2",
+		"Cửa sổ magpie cần Microsoft Edge WebView2 Runtime, nhưng máy tính này chưa cài đặt.\r\n\r\n" +
+			"Cài đặt từ:\r\n%s\r\n\r\nhoặc trong terminal:\r\nwinget install Microsoft.EdgeWebView2Runtime\r\n\r\n" +
+			"Trước đó, \"magpie web\" sẽ mở magpie trong trình duyệt và \"magpie tui\" trong terminal.\r\n\r\n" +
+			"Mở trang tải xuống ngay bây giờ?"},
 }
 
 // webViewOcclusion is Chromium's tracking of whether a window is covered,
@@ -250,6 +255,10 @@ func webView2FailedNotice(lang, reason, version string) (title, body string) {
 	if strings.HasPrefix(lang, "zh") {
 		return "magpie 的窗口没能打开",
 			fmt.Sprintf("WebView2 在 %d 次启动里都没有就绪（运行时 %s）。\r\n\r\n%s\r\n\r\n请结束残留的 msedgewebview2.exe 后重新打开 magpie；也可以用 \"magpie web\" 在浏览器里打开。详情见 magpie 的日志。", webView2Tries, version, reason)
+	}
+	if lang == "vi" {
+		return "Cửa sổ magpie không mở được",
+			fmt.Sprintf("WebView2 chưa sẵn sàng sau %d lần khởi động (runtime %s).\r\n\r\n%s\r\n\r\nHãy kết thúc mọi tiến trình msedgewebview2.exe còn sót lại và mở lại magpie, hoặc dùng \"magpie web\" trong trình duyệt. Chi tiết có trong nhật ký của magpie.", webView2Tries, version, reason)
 	}
 	return "magpie's window didn't open",
 		fmt.Sprintf("WebView2 was not ready in %d starts (runtime %s).\r\n\r\n%s\r\n\r\nEnd any leftover msedgewebview2.exe and open magpie again, or use \"magpie web\" in your browser. The details are in magpie's log.", webView2Tries, version, reason)

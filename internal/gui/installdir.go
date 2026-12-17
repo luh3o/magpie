@@ -77,6 +77,14 @@ var installText = map[string]installWords{
 		failed:    "%s 폴더에 magpie를 설치할 수 없어요: %v",
 		keep:      "magpie를 설치한 뒤에는 %s 파일을 삭제해도 돼요.",
 	},
+	"vi": {
+		title: "magpie", ask: "Cài magpie vào thư mục này?", install: "Cài đặt", change: "Thay đổi…",
+		pick:      "Chọn nơi cài đặt magpie",
+		admin:     "Chỉ quản trị viên mới có thể ghi vào %s. magpie được cài riêng cho bạn và tự cập nhật, nên hãy chọn một thư mục của bạn.",
+		downloads: "Tệp tải xuống được lưu vào %s. Hãy chọn thư mục khác.",
+		failed:    "Không thể cài magpie vào %s: %v",
+		keep:      "Sau khi cài magpie, bạn có thể xóa %s.",
+	},
 }
 
 // installWordsFor is the dialog's words in lang (trayLang's), English

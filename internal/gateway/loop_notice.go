@@ -66,6 +66,15 @@ var loopNotices = map[string]loopNotice{
 		": ", ". ",
 		"모델의 도구 호출이 반복에 빠져 최근 %d개 문자가 공백, 탭, 줄바꿈뿐이었습니다",
 	},
+	langVI: {
+		"Câu trả lời này đã bị dừng", "suy luận", "nội dung",
+		"phần %s của model bị kẹt trong vòng lặp, %d dòng và câu cuối đều thuộc cùng %d nội dung (%s)",
+		"phần %s của model bị kẹt trong vòng lặp, %d ký tự cuối lặp lại cùng nội dung không ngừng nghỉ (%s)",
+		"phần %s của model bị kẹt trong vòng lặp, %d dòng và câu cuối lặp lại cùng một khối %d ít nhất bốn lần",
+		"Hãy hỏi lại, hoặc tắt mục Cài đặt › Model › Trả lời › Dừng trả lời lặp vòng",
+		": ", ". ",
+		"lời gọi công cụ của model bị kẹt khi viết khoảng trắng, %d ký tự cuối toàn là dấu cách, tab và xuống dòng, không có gì khác",
+	},
 	langDE: {
 		"Diese Antwort wurde angehalten", "Denkvorgang", "Text",
 		"das Modell war im %s in einer Schleife, die letzten %d Zeilen und Sätze wiederholten dieselben %d Inhalte (%s)",

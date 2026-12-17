@@ -50,6 +50,11 @@ var barkWords = map[string]map[string]string{
 		"none": "오늘은 아직 request가 없어요", "near": "제한에 가까운 사용량:", "clear": "거의 다 쓴 사용 한도가 없어요.",
 		"more": "…외 %d개", "test": "%s 설정 완료: 알림과 일일 요약이 여기로 와요.",
 	},
+	"vi": {
+		"title": "magpie · hôm nay", "spent": "Hôm nay chi khoảng %s · %d yêu cầu", "calls": "Hôm nay %d yêu cầu",
+		"none": "Hôm nay chưa có yêu cầu nào", "near": "Gần đến giới hạn:", "clear": "Không có hạn mức nào gần giới hạn.",
+		"more": "…và %d mục khác", "test": "%s đã được thiết lập: cảnh báo và bản tổng kết hằng ngày sẽ gửi đến đây.",
+	},
 }
 
 func barkWord(lang, key string, args ...any) string {

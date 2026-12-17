@@ -79,7 +79,7 @@ func TestTrayMenuLabels(t *testing.T) {
 		t.Errorf("en: %+v", en)
 	}
 	// paused, the menu's line resumes the gateway (me2seeks on X)
-	for lang, want := range map[string]string{"en": "Resume Gateway", "zh": "恢复网关", "zh-TW": "恢復閘道", "ja": "ゲートウェイを再開", "de": "Zugangspunkt fortsetzen", "ko": "게이트웨이 재개"} {
+	for lang, want := range map[string]string{"en": "Resume Gateway", "zh": "恢复网关", "zh-TW": "恢復閘道", "ja": "ゲートウェイを再開", "de": "Zugangspunkt fortsetzen", "ko": "게이트웨이 재개", "vi": "Tiếp tục Gateway"} {
 		if l := trayMenuLabels(lang, "0.1.500", "", true); l.pause != want {
 			t.Errorf("%s paused: %q, want %q", lang, l.pause, want)
 		}

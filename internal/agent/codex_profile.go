@@ -111,6 +111,7 @@ func codexNameField(at place, path, table string) Field {
 				"ja":    "アカウント名",
 				"de":    "Kontoname",
 				"ko":    "계정 이름",
+				"vi":    "Tên tài khoản",
 			},
 		},
 		Get: func() string {

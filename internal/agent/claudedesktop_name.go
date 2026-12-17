@@ -63,6 +63,7 @@ func desktopNameField(ps []desktopPaths) Field {
 				"ja":    "表示名",
 				"de":    "Anzeigename",
 				"ko":    "표시 이름",
+				"vi":    "Tên hiển thị",
 			},
 		},
 		Get: func() string {

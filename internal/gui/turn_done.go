@@ -40,6 +40,11 @@ func turnDoneText(lang, agent string, t gateway.TurnEnd) (title, body string) {
 		if dir != "" {
 			body += " · " + dir
 		}
+	case "vi":
+		title, body = agent+" đã xong", "Mất "+took
+		if dir != "" {
+			body += " · " + dir
+		}
 	default:
 		title, body = agent+" is done", "Took "+took
 		if dir != "" {
@@ -58,6 +63,7 @@ func turnTook(lang string, d time.Duration) string {
 		"zh": {" 小时 ", " 分 ", " 秒"}, "zh-TW": {" 小時 ", " 分 ", " 秒"},
 		"ja": {" 時間 ", " 分 ", " 秒"}, "de": {" Std. ", " Min. ", " Sek."},
 		"ko": {"시간 ", "분 ", "초"},
+		"vi": {" giờ ", " phút ", " giây"},
 	}[lang]
 	if u.h == "" {
 		u = units{"h ", "m ", "s"}

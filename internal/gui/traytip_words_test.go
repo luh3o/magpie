@@ -65,7 +65,7 @@ func TestPluginWindowWordsSaidInEveryLanguage(t *testing.T) {
 		"5 hours", "7 days",
 		"Spending limit", // a ChatGPT workspace seat's (provider.CodexSpendLimit, #8431)
 	}
-	for _, lang := range []string{"zh", "zh-TW", "ja", "de", "ko"} {
+	for _, lang := range []string{"zh", "zh-TW", "ja", "de", "ko", "vi"} {
 		for _, w := range words {
 			if _, ok := pageWords(lang)[w]; !ok {
 				t.Errorf("i18n.js's %s doesn't say %q", lang, w)

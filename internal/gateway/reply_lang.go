@@ -25,6 +25,7 @@ const (
 	langJA   = "ja"
 	langKO   = "ko"
 	langDE   = "de"
+	langVI   = "vi"
 )
 
 // langSample is how much of the user's newest words are read: enough for
@@ -143,6 +144,10 @@ const (
 	traditionalOnly = "這個們說來為會時對過還後麼樣沒問題請幫發現開關應該實際導嗎"
 )
 
+// vietnameseLetters are letters with marks only Vietnamese writes, among
+// the Latin-script languages magpie speaks.
+const vietnameseLetters = "ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ"
+
 // germanWords and englishWords are each language's most common words, for
 // Latin text to be told apart by.
 var (
@@ -188,6 +193,9 @@ func langOf(s string) string {
 			return langZHTW
 		}
 		return langZH
+	}
+	if strings.ContainsAny(strings.ToLower(s), vietnameseLetters) {
+		return langVI
 	}
 	de, en := 0, 0
 	for _, w := range strings.FieldsFunc(strings.ToLower(s), func(r rune) bool { return !unicode.IsLetter(r) }) {

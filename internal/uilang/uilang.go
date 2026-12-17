@@ -13,7 +13,7 @@ import "strings"
 // Korean for any ko, English for the rest.
 func Pick(pref string, system func() string) string {
 	switch pref {
-	case "en", "zh", "zh-TW", "ja", "de", "ko":
+	case "en", "zh", "zh-TW", "ja", "de", "ko", "vi":
 		return pref
 	}
 	switch sys := strings.ReplaceAll(strings.ToLower(system()), "_", "-"); {
@@ -27,6 +27,8 @@ func Pick(pref string, system func() string) string {
 		return "de"
 	case strings.HasPrefix(sys, "ko"):
 		return "ko"
+	case strings.HasPrefix(sys, "vi"):
+		return "vi"
 	}
 	return "en"
 }
