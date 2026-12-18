@@ -4,6 +4,10 @@
 
 # magpie
 
+[**Tiếng Việt**](README.vi.md) · [English](#all-your-plans-one-pool-any-agent) · [简体中文](README.zh-CN.md)
+
+Magpie giúp bạn dùng các gói AI hiện có với nhiều công cụ lập trình như Claude Code, Codex và Claude Desktop. [Xem giới thiệu và hướng dẫn bằng tiếng Việt](README.vi.md).
+
 ### All your plans, one pool. Any agent.
 
 **Claude Code on your ChatGPT Pro. Codex on your Claude Max. Claude Desktop on your GLM Coding Plan.**<br>
