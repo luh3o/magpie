@@ -342,6 +342,20 @@ func (m *model) openClassifier(g provider.Group) {
 			}
 			items = append(items, agent.Option{Value: e.ID, Note: note})
 		}
+		// the Decisions models ticked in an OpenAI key's editor that no
+		// list of chat models has, one added by hand above all
+		// (new_niu_ma on X): the Routing view's picker lists them too
+		for _, d := range provider.OpenAIDeciders() {
+			id := d.Provider.ID + "/" + d.Model
+			if slices.ContainsFunc(items, func(o agent.Option) bool { return o.Value == id }) {
+				continue
+			}
+			note := d.Model + " · " + tr("decision model")
+			if id == g.Classifier {
+				note = "● " + tr("now") + " · " + note
+			}
+			items = append(items, agent.Option{Value: id, Note: note})
+		}
 		return items
 	}
 	m.pk = picker{
@@ -365,7 +379,8 @@ intent="a quick question" (the group's classifier=<model> tells it) · compact
 time=09:00-18:00 (22:00-08:00 runs past midnight) · days=mon-fri · tz=Asia/Shanghai (this computer's zone if none) · folders=~/work/acme,~/oss · except-folders=~/old · at=<n> for its place
 when="effort is not off" · when="tokens < 20k" · when="agent is not codex" · when=subagent · when="message contains …" · when="system matches ^You are a title"
 use-effort=low|medium|high|xhigh|max: the reasoning the model is asked for, whatever the agent asked
-or pause=<model> time=… days=… agents=… folders=… except-folders=…: the model is left out of the group then, not even a fallback`
+or pause=<model> time=… days=… agents=… folders=… except-folders=…: the model is left out of the group then, not even a fallback
+with after=100m, only once it has used that many tokens in those hours, or that day if none are given (cache-reads: cache reads count too)`
 
 // openRule asks for a rule: a new one, or rule i (from 0) typed again.
 func (m *model) openRule(g provider.Group, i int) {
@@ -485,10 +500,19 @@ func (m model) updateGroup(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.openClassifier(g)
 	case "E", "F":
 		// the model's own effort and fast mode, whatever the agent asks
-		if onRule || n == 0 || provider.IsGroupRef(g.Members[m.gsel]) {
+		if onRule || n == 0 || key == "F" && provider.IsGroupRef(g.Members[m.gsel]) {
 			return m, nil
 		}
 		id := g.Members[m.gsel]
+		if provider.IsGroupRef(id) {
+			// a group in the group: its own level here, or as it says
+			// (GroupEfforts, tmr11235 on X)
+			level := nextMemberEffort(g.GroupEffort(id))
+			return m, saveGroup(g.ID, func(g *provider.Group) error {
+				g.SetGroupEffort(id, level)
+				return nil
+			}, trf("%s set", provider.WithMemberEffort(id, level)))
+		}
 		if key == "F" {
 			fast := !g.IsFast(id)
 			said := trf("%s not fast", id)
@@ -731,9 +755,10 @@ func (m model) viewGroup() string {
 	memFrom, memTo, ruleFrom, ruleTo := groupWindow(len(g.Members), len(g.Rules), m.gsel, m.groupRows(g, len(hits)))
 	for i := memFrom; i < memTo; i++ {
 		id := g.Members[i]
-		marker, name := "  ", sText.Render(id)
+		shown := provider.WithMemberEffort(id, g.GroupEffort(id)) // a group in it at a level of its own
+		marker, name := "  ", sText.Render(shown)
 		if i == m.gsel {
-			marker, name = sCursor.Render("▸ "), sNameOn.Render(id)
+			marker, name = sCursor.Render("▸ "), sNameOn.Render(shown)
 		}
 		if g.IsUltra(id) {
 			// Ultrafast where an account offers it, as the CLI and the

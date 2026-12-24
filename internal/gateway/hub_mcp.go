@@ -12,11 +12,13 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/sessions"
 	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/tooldefaults"
 	"github.com/yetone/magpie/internal/usage"
 )
 
@@ -63,6 +65,10 @@ type HubTool struct {
 	// Roots: the server writes into the agent's project (magpie-image),
 	// so a call is made with the agent's folders (HubCaller)
 	Roots bool
+	// Client: the server wants the caller's name (_meta["magpie/client"],
+	// without workspace roots): another magpie's MCP router bridge, or a
+	// custom server that opted in with PassClient (#10906)
+	Client bool
 	// Wait is how long a call of it waits for the server: the call
 	// timeout the server has in the Library, 0 for hubCallWait
 	Wait time.Duration
@@ -70,6 +76,8 @@ type HubTool struct {
 	// caller (HubServer's Own, HubVisitor.Twin), "" for the Library's
 	// server; set by the gateway, never the library
 	Own string
+	// Defaults are HubServer's, for a tool of Own's
+	Defaults tooldefaults.Tools `json:"-"`
 }
 
 // HubCaller is who a call of a Roots tool is for: the folders the agent
@@ -122,6 +130,13 @@ func WithHubCaller(ctx context.Context, c HubCaller) context.Context {
 func HubCallerOf(ctx context.Context) HubCaller {
 	c, _ := ctx.Value(hubCallerKey{}).(HubCaller)
 	return c
+}
+
+// HubPrimitives is an optional extension implemented by MCP hubs that forward
+// MCP resource and prompt RPCs (resources/list, resources/read, prompts/list,
+// prompts/get) in addition to tool calls.
+type HubPrimitives interface {
+	Request(ctx context.Context, agentID, server, method string, params json.RawMessage) (json.RawMessage, error)
 }
 
 // Hub is the servers behind the hub: the library's.
@@ -214,6 +229,14 @@ type HubServer struct {
 	Own string
 	// Off are the tools turned off in the Library, left out of Own's
 	Off []string
+	// Defaults are the arguments the Library fills in for its tools
+	// (tooldefaults), which Own's calls are given here; the library fills
+	// in every other call itself. A value may be private: it goes to no
+	// log and no list.
+	Defaults tooldefaults.Tools `json:"-"`
+	// Client: the server receives _meta["magpie/client"] (without workspace
+	// roots): another magpie's router bridge or a PassClient server (#10906)
+	Client bool
 	// Wait is how long a call of its tools waits for it, as HubTool's
 	Wait time.Duration
 }
@@ -406,6 +429,7 @@ func hubServersOf(ctx context.Context, agent string) []HubServer {
 		ok, _ := who.MCPServer(s.Name)
 		return !v.Gives(s) || !ok
 	})
+	noVideo := HubVideoRefusal(ctx) != ""
 	for i, sv := range ss {
 		// one given at the gateway's own route has the tools it lists
 		// this caller
@@ -416,6 +440,12 @@ func hubServersOf(ctx context.Context, agent string) []HubServer {
 				json.Unmarshal(t.Spec["description"], &about)
 				ss[i].Tools = append(ss[i].Tools, HubToolNote{Name: t.Tool, About: about})
 			}
+			sv = ss[i]
+		}
+		// nor is a caller told of the tool that reads a video of this
+		// computer when the router won't run it for it
+		if noVideo && slices.ContainsFunc(sv.Tools, func(n HubToolNote) bool { return IsReadVideo(sv.Own, n.Name) }) {
+			ss[i].Tools = slices.DeleteFunc(slices.Clone(sv.Tools), func(n HubToolNote) bool { return IsReadVideo(sv.Own, n.Name) })
 			sv = ss[i]
 		}
 		// a key held to some tools of a server is told of those only
@@ -669,6 +699,9 @@ func (s *Server) hubMCP(w http.ResponseWriter, r *http.Request) {
 type hubTool struct {
 	HubTool
 	name string
+	// unlisted is one its server didn't list, asked of it all the same
+	// (hubToolNamed)
+	unlisted bool
 }
 
 // hubSep is between a server's name and its tool's in the hub's names.
@@ -788,11 +821,14 @@ func hubDetails(ss []HubServer, max int) string {
 }
 
 // hubServerLine is s's line in at most room characters: "- name (title):
-// what it is for. Tools: a (what a does), b.", "" when magpie knows
-// nothing of it or not even its name fits.
+// what it is for. Tools: name__a (what a does), __b.", "" when magpie
+// knows nothing of it or not even its name fits. Its tools are named as
+// hubToolsSaid says them: told a server and its tools' own names, a model
+// put the two together its own way, tools["memory"].search (cheez_ai on X).
+// The title is left out when it only spells the name another way.
 func hubServerLine(s HubServer, room int) string {
 	head := "- " + s.Name
-	if t := oneLine(s.Title); t != "" && !strings.EqualFold(t, s.Name) {
+	if t := oneLine(s.Title); t != "" && hubLetters(t) != hubLetters(s.Name) {
 		head += " (" + t + ")"
 	}
 	about := strings.TrimSuffix(oneLine(s.About), ".")
@@ -817,11 +853,9 @@ func hubServerLine(s HubServer, room int) string {
 		}
 		return head + ": " + strings.Join(parts, ". ") + "."
 	}
-	names := make([]string, len(s.Tools))
-	described := make([]string, len(s.Tools))
+	names := hubToolsSaid(s)
+	described := slices.Clone(names)
 	for i, t := range s.Tools {
-		names[i] = t.Name
-		described[i] = t.Name
 		if a := hubToolClause(t.About); a != "" {
 			described[i] += " (" + a + ")"
 		}
@@ -849,6 +883,46 @@ func hubServerLine(s HubServer, room int) string {
 		return hubCut(say(about, nil, 0), room)
 	}
 	return ""
+}
+
+// hubToolsSaid are s's tools as the texts of the router name them: the
+// first by the whole name it is called by, <server>__<tool>, the others by
+// their part of it, __<tool>, which with the server's part before it is
+// theirs (call_tool and run_code take it alone too, hubCallNamed). Every
+// request carries these texts, and each name whole would say the server's
+// again for each tool.
+func hubToolsSaid(s HubServer) []string {
+	said := make([]string, len(s.Tools))
+	for i, t := range s.Tools {
+		said[i] = HubToolName(s.Name, t.Name)
+		if i > 0 {
+			said[i] = hubToolPart(s.Name, said[i])
+		}
+	}
+	return said
+}
+
+// hubToolPart is the tool's part of name, one of server's tools as the hub
+// names it, with hubSep before it: __memory_save of
+// magpie-memory__memory_save. It is name itself when cutName left no part
+// of the tool's.
+func hubToolPart(server, name string) string {
+	part, ok := strings.CutPrefix(name, unsafeToolChars.ReplaceAllString(server, "-"))
+	if !ok || !strings.HasPrefix(part, hubSep) {
+		return name
+	}
+	return part
+}
+
+// hubLetters is s's letters and digits, in lower case: "Magpie Memory" is
+// magpie-memory.
+func hubLetters(s string) string {
+	return strings.Map(func(r rune) rune {
+		if !unicode.IsLetter(r) && !unicode.IsDigit(r) {
+			return -1
+		}
+		return unicode.ToLower(r)
+	}, s)
 }
 
 // hubToolClause is what a tool's description says first, in a few words:
@@ -997,6 +1071,8 @@ func (s *Server) hubMCPCall(r *http.Request, agent string, m mcpMessage) (any, m
 	}
 	switch m.Method {
 	case "initialize":
+		// the session id first, as what is kept of a client is kept by it
+		hubMarkVersion(r, agent, m.Params)
 		// what of a server's questions it answers (hub_ask.go)
 		hubMet(r, agent, m.Params)
 		say := "The tools of the MCP servers in magpie's Library that are switched on for this agent, each named <server>__<tool>. Add servers, or switch them on for an agent, in magpie's Library → MCP."
@@ -1012,7 +1088,7 @@ func (s *Server) hubMCPCall(r *http.Request, agent string, m mcpMessage) (any, m
 		if MCPHub != nil {
 			ss = hubServersFor(r.Context(), agent)
 		}
-		if hubOnDemand(agent, hubToolCount(ss), hubAsksOnDemand(r)) {
+		if hubOnDemandTo(r, agent, hubToolCount(ss)) {
 			say += hubOnDemandSay
 		}
 		if hubCodeOn(hubToolCount(ss)) {
@@ -1051,7 +1127,7 @@ func (s *Server) hubMCPCall(r *http.Request, agent string, m mcpMessage) (any, m
 	case "tools/list":
 		ts := hubTools(r.Context(), agent)
 		where := hubWhere(r)
-		onDemand := hubOnDemand(agent, len(ts), hubAsksOnDemand(r))
+		onDemand := hubOnDemandTo(r, agent, len(ts))
 		var list []any
 		if onDemand {
 			// hubTools ran, so each server's tools are as just listed
@@ -1120,7 +1196,7 @@ func (s *Server) hubMCPCall(r *http.Request, agent string, m mcpMessage) (any, m
 			return s.hubCallByName(r, agent, ts, p.Arguments, p.Meta), nil
 		}
 		if t, ok := hubToolNamed(r.Context(), ts, agent, p.Name); ok {
-			return s.hubCall(r, agent, t, p.Arguments, p.Meta), nil
+			return hubSayListed(s.hubCall(r, agent, t, p.Arguments, p.Meta), ts, t), nil
 		}
 		if why := hubHeldWhy(r.Context(), agent, p.Name); why != "" {
 			return nil, map[string]any{"code": -32602, "message": "unknown tool " + p.Name + ": " + why}
@@ -1155,16 +1231,17 @@ func hubToolNamed(ctx context.Context, ts []hubTool, agent, name string) (hubToo
 		if !access.Caller(ctx).MCPAllows(sv.Name, tool) {
 			continue
 		}
-		t := hubTool{HubTool: HubTool{Server: sv.Name, Tool: tool, Wait: sv.Wait}, name: name}
+		t := hubTool{HubTool: HubTool{Server: sv.Name, Tool: tool, Client: sv.Client, Wait: sv.Wait}, name: name, unlisted: true}
 		if HubVisitorOf(ctx).Twin(sv) {
 			if slices.Contains(sv.Off, tool) {
 				continue
 			}
-			t.Own = sv.Own
+			t.Own, t.Defaults = sv.Own, sv.Defaults
 		}
 		for _, l := range ts {
 			if l.Server == sv.Name {
 				t.Roots = l.Roots
+				t.Client = t.Client || l.Client
 				break
 			}
 		}
@@ -1186,7 +1263,10 @@ func (s *Server) hubCall(r *http.Request, agent string, t hubTool, args json.Raw
 		c.Session = keyedSession(v.Key, c.Session)
 	}
 	if t.Roots {
-		c.Roots, c.Client = hubRoots(r, meta), hubClient(r, agent)
+		c.Roots = hubRoots(r, meta)
+	}
+	if t.Roots || t.Client {
+		c.Client = hubCallerClient(r, agent, meta)
 	}
 	if !local(r) {
 		c.Base = imageMCPBase(r)
@@ -1287,7 +1367,10 @@ type hubCallMeta struct {
 	// Session is the caller's session as another magpie's router passed
 	// it on (HubSessionMeta)
 	Session string `json:"magpie/session"`
-	Turn    struct {
+	// Client is the upstream caller's name as another magpie's router passed
+	// it on (HubClientMeta, #10906)
+	Client string `json:"magpie/client"`
+	Turn   struct {
 		Workspaces map[string]json.RawMessage `json:"workspaces"`
 	} `json:"x-codex-turn-metadata"`
 }
@@ -1309,9 +1392,12 @@ func hubSession(r *http.Request, agent string, meta hubCallMeta) string {
 	return ""
 }
 
+// mcpSessionPrefix starts every session id magpie gives out.
+const mcpSessionPrefix = "magpie-"
+
 // newMCPSession is a session id for a client of one of magpie's MCP
 // servers.
-func newMCPSession() string { return "magpie-" + rand.Text() }
+func newMCPSession() string { return mcpSessionPrefix + rand.Text() }
 
 // hubWhere is what the router says of itself to the agent of r, for an
 // agent given the same tools by two routers (one in China, one in Los
@@ -1394,6 +1480,36 @@ func fileURI(dir string) string {
 // (HubMCPPath<agent>, the entry magpie wrote into that agent's config),
 // when it is for one: else Magpie Artifacts and Memory keep nobody, and a
 // comment on a page Pi published went to Claude Code (czr on Discord).
+// hubCallerClient resolves the caller's name for HubCaller.Client: when the
+// call arrived from another magpie's router (FromRouter), preserve the
+// upstream client name it forwarded in _meta["magpie/client"] (#10906) so
+// downstream servers behind a hub bridge see the original agent instead of
+// only the local router; otherwise derive it from r and agent via hubClient.
+func hubCallerClient(r *http.Request, agent string, meta hubCallMeta) string {
+	if FromRouter(r.Context()) {
+		if v := boundedClient(meta.Client); v != "" {
+			return v
+		}
+	}
+	return hubClient(r, agent)
+}
+
+// boundedClient keeps a forwarded _meta["magpie/client"] value printable,
+// single-line and bounded to 128 bytes.
+func boundedClient(v string) string {
+	v = strings.TrimSpace(v)
+	if v == "" {
+		return ""
+	}
+	if len(v) > 128 {
+		v = v[:128]
+	}
+	if strings.IndexFunc(v, func(r rune) bool { return r < 0x20 || r == 0x7f }) >= 0 {
+		return ""
+	}
+	return v
+}
+
 func hubClient(r *http.Request, agent string) string {
 	ua := strings.TrimSpace(r.Header.Get("User-Agent"))
 	c, _, _ := strings.Cut(ua, " ")
